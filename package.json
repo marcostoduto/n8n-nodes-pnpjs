@@ -1,0 +1,60 @@
+{
+  "name": "n8n-nodes-pnpjs-sp",
+  "version": "0.1.0",
+  "description": "n8n community node for SharePoint integration via PnPJS patterns - lists, items, files, folders, users, groups, search",
+  "keywords": [
+    "n8n-community-node-package",
+    "sharepoint",
+    "pnpjs",
+    "microsoft-365",
+    "sp",
+    "workflow",
+    "automation"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/marcostoduto/n8n-nodes-pnpjs-sp",
+  "author": {
+    "name": "Marco Stoduto"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/marcostoduto/n8n-nodes-pnpjs-sp.git"
+  },
+  "engines": {
+    "node": ">=20.15"
+  },
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "format": "prettier nodes credentials --write",
+    "lint": "eslint nodes credentials",
+    "lintfix": "eslint nodes credentials --fix",
+    "prepublishOnly": "npm run build && npm run lint"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/PnPJsApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/PnPJs/PnPJs.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "eslint": "^8.56.0",
+    "eslint-plugin-n8n-nodes-base": "^1.16.0",
+    "n8n-workflow": "^1.25.0",
+    "prettier": "^3.0.0",
+    "typescript": "^5.3.0"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}
