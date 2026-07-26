@@ -8,71 +8,35 @@ import {
   NodeApiError,
 } from 'n8n-workflow';
 
-export interface ISpCredentials {
-  siteUrl: string;
-  authMethod: string;
-  tenantId?: string;
-  clientId?: string;
-  clientSecret?: string;
-  accessToken?: string;
-}
-
-export async function getSharePointAccessToken(
+export async function getSiteUrlAndToken(
   this: IExecuteFunctions | IHookFunctions | ILoadOptionsFunctions | IWebhookFunctions,
-): Promise<string> {
-  const credentials = await this.getCredentials('pnpJsApi') as unknown as ISpCredentials;
+  itemIndex?: number,
+): Promise<{ siteUrl: string; accessToken: string }> {
+  const credentials = await this.getCredentials('microsoftSharePointOAuth2Api') as IDataObject;
 
-  if (credentials.authMethod === 'accessToken') {
-    return credentials.accessToken as string;
-  }
-
-  const tenantId = credentials.tenantId;
-  const clientId = credentials.clientId;
-  const clientSecret = credentials.clientSecret;
-  const siteUrl = credentials.siteUrl;
-
-  const urlObj = new URL(siteUrl);
-  const hostname = urlObj.hostname;
-  const scope = `https://${hostname}/.default`;
-
-  const tokenEndpoint = `https://login.microsoftonline.com/${tenantId}/oauth2/v2.0/token`;
-
-  const body = new URLSearchParams({
-    client_id: clientId as string,
-    client_secret: clientSecret as string,
-    scope,
-    grant_type: 'client_credentials',
-  });
-
-  const options: IHttpRequestOptions = {
-    method: 'POST',
-    url: tokenEndpoint,
-    body: body.toString(),
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-    },
-    json: false,
-  };
-
-  const response = await this.helpers.httpRequest(options);
-  let parsed: IDataObject;
-  try {
-    parsed = typeof response === 'string' ? JSON.parse(response) : response;
-  } catch {
+  const subdomain = String(credentials.subdomain ?? '');
+  if (!subdomain) {
     throw new NodeApiError(this.getNode(), {
-      message: 'Failed to acquire SharePoint access token',
-      description: 'Invalid response from token endpoint',
+      message: 'SharePoint subdomain is required in credentials',
     });
   }
 
-  if (parsed.error) {
+  let baseUrl = `https://${subdomain}.sharepoint.com`;
+
+  const sitePath = this.getNodeParameter('sitePath', itemIndex ?? 0, '') as string;
+  if (sitePath) {
+    baseUrl = `${baseUrl.replace(/\/+$/, '')}/${sitePath.replace(/^\//, '')}`;
+  }
+
+  const oauthTokenData = credentials.oauthTokenData as IDataObject | undefined;
+  const accessToken = String(oauthTokenData?.accessToken ?? oauthTokenData?.access_token ?? '');
+  if (!accessToken) {
     throw new NodeApiError(this.getNode(), {
-      message: `Token acquisition failed: ${parsed.error_description || parsed.error}`,
-      description: JSON.stringify(parsed),
+      message: 'Failed to retrieve OAuth2 access token from credentials',
     });
   }
 
-  return parsed.access_token as string;
+  return { siteUrl: baseUrl, accessToken };
 }
 
 export async function getFormDigest(
@@ -108,10 +72,7 @@ export async function sharePointApiRequest(
   qs?: IDataObject,
   binaryResponse = false,
 ): Promise<any> {
-  const credentials = await this.getCredentials('pnpJsApi') as unknown as ISpCredentials;
-  const siteUrl = credentials.siteUrl.replace(/\/+$/, '');
-  const accessToken = await getSharePointAccessToken.call(this);
-
+  const { siteUrl, accessToken } = await getSiteUrlAndToken.call(this);
   const url = `${siteUrl}/_api${endpoint}`;
 
   const headers: IDataObject = {

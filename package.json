@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-pnpjs-sp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "n8n community node for SharePoint integration via PnPJS patterns - lists, items, files, folders, users, groups, search",
   "keywords": [
     "n8n-community-node-package",
@@ -27,9 +27,9 @@
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
-    "format": "prettier nodes credentials --write",
-    "lint": "eslint nodes credentials",
-    "lintfix": "eslint nodes credentials --fix",
+    "format": "prettier nodes --write",
+    "lint": "eslint nodes",
+    "lintfix": "eslint nodes --fix",
     "prepublishOnly": "npm run build && npm run lint"
   },
   "files": [
@@ -37,9 +37,7 @@
   ],
   "n8n": {
     "n8nNodesApiVersion": 1,
-    "credentials": [
-      "dist/credentials/PnPJsApi.credentials.js"
-    ],
+    "credentials": [],
     "nodes": [
       "dist/nodes/PnPJs/PnPJs.node.js"
     ]

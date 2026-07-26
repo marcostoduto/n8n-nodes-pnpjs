@@ -6,7 +6,7 @@ import {
   INodeTypeDescription,
 } from 'n8n-workflow';
 
-import { sharePointApiRequest, sharePointApiRequestAllItems, buildListEndpoint } from './GenericFunctions';
+import { sharePointApiRequest, sharePointApiRequestAllItems, buildListEndpoint, getSiteUrlAndToken } from './GenericFunctions';
 import { attachmentsProperties, handleAttachment } from './handlers/attachments';
 import { commentsProperties, handleComment } from './handlers/comments';
 import { securityProperties, handleSecurity } from './handlers/security';
@@ -60,7 +60,7 @@ export class PnPJs implements INodeType {
     outputs: ['main'],
     credentials: [
       {
-        name: 'pnpJsApi',
+        name: 'microsoftSharePointOAuth2Api',
         required: true,
       },
     ],
@@ -237,6 +237,15 @@ export class PnPJs implements INodeType {
           { name: 'Get', value: 'get', action: 'Get navigation', description: 'Get navigation nodes' },
         ],
         default: 'get',
+      },
+
+      {
+        displayName: 'SharePoint Site Path',
+        name: 'sitePath',
+        type: 'string',
+        default: '',
+        placeholder: '/sites/mysite',
+        description: 'Site-relative path (e.g. /sites/mysite). Leave empty for root site collection.',
       },
 
       ...attachmentsProperties,
@@ -798,10 +807,8 @@ export class PnPJs implements INodeType {
             const overwrite = this.getNodeParameter('overwrite', i) as boolean;
             const binaryData = await this.helpers.getBinaryDataBuffer(i, binaryProperty);
             if (!binaryData) throw new Error('Binary data not found');
-            const credentials = await this.getCredentials('pnpJsApi') as IDataObject;
-            const siteUrl = (credentials.siteUrl as string).replace(/\/+$/, '');
-            const { getSharePointAccessToken, getFormDigest } = await import('./GenericFunctions');
-            const accessToken = await getSharePointAccessToken.call(this);
+            const { siteUrl, accessToken } = await getSiteUrlAndToken.call(this, i);
+            const { getFormDigest } = await import('./GenericFunctions');
             const digest = await getFormDigest.call(this, siteUrl, accessToken);
             const cleanFolder = folderUrl.replace(/\/+$/, '');
             const encodedFolder = folderUrl.split('/').map(s => encodeURIComponent(s)).join('/');
@@ -824,10 +831,7 @@ export class PnPJs implements INodeType {
             const fileUrl = this.getNodeParameter('folderUrl', i) as string;
             const binaryOutput = this.getNodeParameter('binaryPropertyOutput', i) as string;
             const encoded = fileUrl.split('/').map(s => encodeURIComponent(s)).join('/');
-            const credentials = await this.getCredentials('pnpJsApi') as IDataObject;
-            const siteUrl = (credentials.siteUrl as string).replace(/\/+$/, '');
-            const { getSharePointAccessToken } = await import('./GenericFunctions');
-            const accessToken = await getSharePointAccessToken.call(this);
+            const { siteUrl, accessToken } = await getSiteUrlAndToken.call(this, i);
             const response = await this.helpers.httpRequest({
               method: 'GET',
               url: `${siteUrl}/_api/web/getFileByServerRelativeUrl('${encoded}')/$value`,
