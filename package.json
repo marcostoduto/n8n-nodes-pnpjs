@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-pnpjs-sp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "n8n community node for SharePoint integration via PnPJS patterns - lists, items, files, folders, users, groups, search",
   "keywords": [
     "n8n-community-node-package",
@@ -25,7 +25,7 @@
   },
   "main": "index.js",
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && cp nodes/PnPJs/logo.svg dist/nodes/PnPJs/",
     "dev": "tsc --watch",
     "format": "prettier nodes --write",
     "lint": "eslint nodes",

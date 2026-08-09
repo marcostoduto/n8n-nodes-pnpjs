@@ -103,10 +103,13 @@ export async function sharePointApiRequest(
   }
 
   if (qs) {
-    const queryString = Object.entries(qs)
-      .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`)
-      .join('&');
-    options.url = `${url}?${queryString}`;
+    const entries = Object.entries(qs);
+    if (entries.length > 0) {
+      const queryString = entries
+        .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`)
+        .join('&');
+      options.url = `${url}?${queryString}`;
+    }
   }
 
   try {

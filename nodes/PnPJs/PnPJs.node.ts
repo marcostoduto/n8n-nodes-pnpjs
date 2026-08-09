@@ -48,7 +48,7 @@ export class PnPJs implements INodeType {
   description: INodeTypeDescription = {
     displayName: 'PnPJS SharePoint',
     name: 'pnpJs',
-    icon: 'fa:share-alt',
+    icon: 'file:logo.svg',
     group: ['transform'],
     version: 1,
     subtitle: '={{ $parameter["resource"] + " - " + $parameter["operation"] }}',
@@ -728,13 +728,7 @@ export class PnPJs implements INodeType {
               const rd = resp as IDataObject;
               responseData = rd.results || [resp];
             } else {
-              const parts: string[] = [];
-              if (opts.select) parts.push(`$select=${opts.select}`);
-              if (qs.$expand) parts.push(`$expand=${qs.$expand}`);
-              if (qs.$filter) parts.push(`$filter=${qs.$filter}`);
-              if (qs.$orderby) parts.push(`$orderby=${qs.$orderby}`);
-              const qStr = parts.length > 0 ? `?${parts.join('&')}` : '';
-              responseData = await sharePointApiRequestAllItems.call(this, 'GET', `${listEndpoint}/items${qStr}`, undefined, qs);
+              responseData = await sharePointApiRequestAllItems.call(this, 'GET', `${listEndpoint}/items`, undefined, qs);
             }
 
           } else if (operation === 'get') {
