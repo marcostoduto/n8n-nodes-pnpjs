@@ -124,6 +124,12 @@ export async function sharePointApiRequest(
       return data.d;
     }
 
+    // SharePoint returns JSON light ("value") instead of verbose ("d"/"results")
+    // when the request is not sent with odata=verbose
+    if (data && Array.isArray(data.value)) {
+      return { results: data.value };
+    }
+
     return data;
   } catch (error: any) {
     if (error instanceof NodeApiError) {
@@ -186,7 +192,8 @@ export async function sharePointApiRequestAllItems(
   const response = await sharePointApiRequest.call(this, method, endpoint, body, qs);
 
   const data = response as IDataObject;
-  const results = data.results || data;
+  const value = data.value;
+  const results = data.results || (Array.isArray(value) ? value : undefined) || data;
 
   if (Array.isArray(results)) {
     allItems.push(...results);
